@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kind Web</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #0f0f0f;
+      color: white;
+    }
+
+    header {
+      height: 65px;
+      background: #181818;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      border-bottom: 1px solid #222;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: red;
+    }
+
+    #searchInput {
+      width: 300px;
+      padding: 10px;
+      border: none;
+      border-radius: 20px;
+      background: #222;
+      color: white;
+    }
+
+    .main {
+      display: flex;
+      height: calc(100vh - 65px);
+    }
+
+    .video-section {
+      flex: 3;
+      padding: 20px;
+    }
+
+    .video-player {
+      width: 100%;
+      height: 70vh;
+      background: black;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: black;
+    }
+
+    .video-title {
+      margin-top: 15px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .sidebar {
+      flex: 1;
+      background: #181818;
+      overflow-y: auto;
+      border-left: 1px solid #222;
+      padding: 10px;
+    }
+
+    .video-item {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 12px;
+      transition: 0.2s;
+    }
+
+    .video-item:hover {
+      background: #2a2a2a;
+    }
+
+    .thumb {
+      width: 140px;
+      height: 80px;
+      background: #333;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+    }
+
+    .video-info {
+      flex: 1;
+    }
+
+    .video-name {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .channel {
+      color: #aaa;
+      margin-top: 5px;
+      font-size: 12px;
+    }
+
+    @media(max-width: 900px) {
+      .main {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        border-left: none;
+        border-top: 1px solid #222;
+        height: 300px;
+      }
+
+      .video-player {
+        height: 40vh;
+      }
+
+      #searchInput {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">▶ Kind Web</div>
+
+  <input type="text" id="searchInput" placeholder="Cari video...">
+
+  <input type="file" id="videoUpload" accept="video/*" multiple>
+</header>
+
+<div class="main">
+
+  <div class="video-section">
+    <div class="video-player">
+      <video id="mainVideo" controls autoplay></video>
+    </div>
+
+    <div class="video-title" id="videoTitle">
+      Upload video untuk mulai memutar
+    </div>
+  </div>
+
+  <div class="sidebar" id="playlist"></div>
+
+</div>
+
+<script>
+  const upload = document.getElementById('videoUpload');
+  const playlist = document.getElementById('playlist');
+  const mainVideo = document.getElementById('mainVideo');
+  const videoTitle = document.getElementById('videoTitle');
+  const searchInput = document.getElementById('searchInput');
+
+  upload.addEventListener('change', () => {
+    const files = Array.from(upload.files);
+
+    playlist.innerHTML = '';
+
+    files.forEach((file, index) => {
+      const videoURL = URL.createObjectURL(file);
+
+      const item = document.createElement('div');
+      item.className = 'video-item';
+
+      item.innerHTML = `
+        <div class="thumb">🎬</div>
+        <div class="video-info">
+          <div class="video-name">${file.name}</div>
+          <div class="channel">Kind Web Player • HD</div>
+        </div>
+      `;
+
+      item.onclick = () => {
+        mainVideo.src = videoURL;
+        mainVideo.play();
+        videoTitle.innerText = file.name;
+      };
+
+      playlist.appendChild(item);
+
+      if(index === 0) {
+        mainVideo.src = videoURL;
+        videoTitle.innerText = file.name;
+      }
+    });
+  });
+
+  searchInput.oninput = () => {
+    const keyword = searchInput.value.toLowerCase();
+    const items = document.querySelectorAll('.video-item');
+
+    items.forEach(v => {
+      const text = v.innerText.toLowerCase();
+      v.style.display = text.includes(keyword) ? 'flex' : 'none';
+    });
+  };
+</script>
+
+</body>
+</html>
